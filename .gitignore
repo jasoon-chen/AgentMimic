@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+assets/
+third_party/
+outputs/
+*.onnx
+*.npz
+*.pt
+MUJOCO_LOG.TXT
