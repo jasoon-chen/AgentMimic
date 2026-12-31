@@ -10,6 +10,8 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_SONIC_DIR = REPO_ROOT / "assets" / "sonic"
 DEFAULT_G1_XML = REPO_ROOT / "third_party" / "GR00T-WholeBodyControl" / "gear_sonic_deploy" / "g1" / "scene_29dof.xml"
 DEFAULT_H2_XML = REPO_ROOT / "third_party" / "GMR_unitree_h2" / "assets" / "unitree_h2" / "physics_scene.xml"
+DEFAULT_R1_XML = REPO_ROOT / "third_party" / "unitree_mujoco" / "unitree_robots" / "r1" / "scene.xml"
+DEFAULT_T1_XML = REPO_ROOT / "third_party" / "GMR_unitree_h2" / "assets" / "booster_t1" / "T1_serial.xml"
 
 
 @dataclass

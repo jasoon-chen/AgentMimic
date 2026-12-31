@@ -70,3 +70,39 @@ def weights_digest(weights: Weights) -> str:
         digest.update(key.encode())
         digest.update(np.ascontiguousarray(weights[key]).tobytes())
     return digest.hexdigest()
+
+
+def load_weights(path: str | Path) -> Weights:
+    with np.load(path) as stored:
+        return {key: stored[key] for key in stored.files}
+
+
+def silu(x: np.ndarray) -> np.ndarray:
+    with np.errstate(over="ignore"):
+        return x / (1.0 + np.exp(-x))
+
+
+def mlp(weights: Weights, prefix: str, x: np.ndarray) -> np.ndarray:
+    count = num_layers(weights, prefix)
+    for i in range(count):
+        x = weights[layer_key(prefix, i, "weight")] @ x + weights[layer_key(prefix, i, "bias")]
+        if i < count - 1:
+            x = silu(x)
+    return x
+
+
+class SonicPolicy:
+    """Numpy forward pass of the SONIC encoder and decoder."""
+
+    def __init__(self, weights: Weights):
+        self.weights = weights
+        self.quantizer = {name: weights[quantizer_key(name)] for name in QUANTIZER_KEYS}
+
+    def encode(self, reference: np.ndarray) -> np.ndarray:
+        h = mlp(self.weights, ENCODER, np.asarray(reference, np.float32))
+        q = self.quantizer
+        levels = np.tanh(h.reshape(-1, QUANTIZER_GROUP_SIZE) + q["shift"]) * q["scale"] - q["offset"]
+        return (np.round(levels) / q["width"]).reshape(-1)
+
+    def decode(self, observation: np.ndarray) -> np.ndarray:
+        return mlp(self.weights, DECODER, np.asarray(observation, np.float32)).astype(float)
